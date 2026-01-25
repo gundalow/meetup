@@ -12,7 +12,7 @@ Provide high-quality, informative content via  talks, demos, workshops, that hel
 
 ### Community & Networking
 
-Create an inclusive, welcoming, and safe environment that encourages connection, collaboration, and the expansion of the local professional network. Every meetup group should adhere to the [Ansible Code of Conduct](https://docs.ansible.com/projects/ansible/devel/community/code_of_conduct.html).
+Create an inclusive, welcoming, and safe environment that encourages connection, collaboration, and the expansion of the local professional network. Every meetup group should adhere to the [Ansible Code of Conduct](https://docs.ansible.com/projects/ansible/latest/community/code_of_conduct.html).
 
 ### Ecosystem Adoption
 
@@ -28,7 +28,7 @@ Establish a robust organizational structure and a clear, repeatable process (as 
 
 1. Code of Conduct (CoC)
 
-Strict adherence to the [Ansible Code of Conduct](https://docs.ansible.com/projects/ansible/devel/community/code_of_conduct.html) is mandatory for all participants (organizers, sponsors, attendees). The organizer MUST announce the CoC contact person at every event, for example as part of the introduction.
+Strict adherence to the [Ansible Code of Conduct](https://docs.ansible.com/projects/ansible/latest/community/code_of_conduct.html) is mandatory for all participants (organizers, sponsors, attendees). The organizer MUST announce the CoC contact person at every event, for example as part of the introduction.
 
 2. Non-Commercial Rule
 
@@ -40,7 +40,7 @@ Events (both physical and virtual) must be chosen with accessibility in mind. Th
 
 4. Cost
 
-Meetups must be free to attend. Any sponsorship funds collected must only cover event costs (venue, food, equipment). Ansible Community Team at Red Hat MUST be informed agree to the same. Red Hat being the primary sponsor of Ansible community shall pay for the `meetup.com` account.
+Meetups must be free to attend. Any sponsorship funds collected must only cover event costs (venue, food, equipment). Ansible Community Team at Red Hat MUST be informed agree to the same. Red Hat being the primary sponsor of Ansible community shall pay for the Meetup Pro account at `meetup.com/pro/ansible`.
 
 5. Deletion of the any meetup chapter
 
@@ -48,9 +48,9 @@ If an Ansible meetup group does not host a meetup, event, or workshop for X + mo
 
 6. Communication
 
-Every meetup organizers shall use the regular and/common communication medium in the Ansible ecosystem, i.e [Ansible Forum](https://forum.ansible.com/), [Bullhorn](https://forum.ansible.com/c/news/bullhorn), Ansible Community Newsletter and the dedicated [ansible social](#social:ansible.com) [Matrix room](https://hackmd.io/@ansible-community/community-matrix-faq).
+Every meetup organizers shall use the regular and/common communication medium in the Ansible ecosystem, i.e [Ansible Forum](https://forum.ansible.com/), [Bullhorn](https://forum.ansible.com/c/news/bullhorn), Ansible Community Newsletter and the dedicated [ansible social](https://matrix.to/#/#social:ansible.com) [Matrix room](https://hackmd.io/@ansible-community/community-matrix-faq).
 
-The auto-generated event pages should have a reply with links to slides and discussions. That is how the organizer should inform all members of the Meetup Group after the event has taken place. Following that the Forum Admin will create the `event-slides tag` in the Ansible Forum.
+The auto-generated event pages should have a reply with links to slides and discussions. That is how the organizer should inform all members of the Meetup Group after the event has taken place. Following that, organizers should contact ansible-community-events@redhat.com to request the `event-slides` tag be added to the Ansible Forum post.
 
 
 ### Stakeholders

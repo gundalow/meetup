@@ -4,7 +4,7 @@ Now the big day is here, the day of the event. And you are all ready for it 🙂
 
 ## Strict Guidelines
 
-1. Follow the Ansible Community Code of Conduct at all times during the event. Read about the [Ansible Code of Conduct](ttps://docs.ansible.com/ansible/devel/community/code_of_conduct.html)(CoC) prior the event. It helps the organizer to understand the ethos of the Ansible Community. 
+1. Follow the Ansible Community Code of Conduct at all times during the event. Read about the [Ansible Code of Conduct](https://docs.ansible.com/projects/ansible/latest/community/code_of_conduct.html) (CoC) prior the event. It helps the organizer to understand the ethos of the Ansible Community. 
 2. Be inclusive.
 3. Take care of the security concerns.
 4. Announce the name of the person of contact in case of CoC violations along with the mode of communications.

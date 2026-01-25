@@ -2,6 +2,11 @@
 
 This document guides you through the process of organizing an Ansible Meetup and includes a curated list of resources to help the meetup organizers plan and execute Ansible meetups.
 
+## Quick Links
+
+- **[All our Ansible Meetup groups and events](https://www.meetup.com/pro/ansible)** - Find and join Ansible meetups worldwide
+- **[All Ansible events](https://forum.ansible.com/c/events/8)** - Community event calendar and discussions
+
 
 ## Milestones
 

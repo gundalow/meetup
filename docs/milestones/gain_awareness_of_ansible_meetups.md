@@ -1,6 +1,6 @@
 # What is an Ansible Meetup?
 
-An [Ansible Meetup](https://www.meetup.com/topics/ansible/) is a gathering of a small to medium-sized group of Systems Engineers, DevOps, and SREs. Attendees talk about their automation journey, focusing on Ansible. Meetups are a place to teach and learn from each other. Meetups provide a platform for the open source community and customers to meet and share ideas.
+An [Ansible Meetup](https://www.meetup.com/pro/ansible) is a gathering of a small to medium-sized group of Systems Engineers, DevOps, and SREs. Attendees talk about their automation journey, focusing on Ansible. Meetups are a place to teach and learn from each other. Meetups provide a platform for the open source community and customers to meet and share ideas.
 
 Ansible Meetups are a group effort. A successful Meetup needs:
 
@@ -13,7 +13,7 @@ Ansible Meetups are a group effort. A successful Meetup needs:
 
 To find and join a local Meetup:
 
-1. Search the list of [Ansible Meetups](https://www.meetup.com/topics/ansible/) for one near you.
+1. Search the list of [Ansible Meetups](https://www.meetup.com/pro/ansible) for one near you.
 2. Optionally, click **Join Group** to join that Meetup.
 3. Find the next Meetup event in that group and click **Attend** or follow the registration instructions.
 
@@ -50,6 +50,6 @@ Anyone from the wider Ansible community who is committed to run an Ansible Meetu
 
 ## Ansible Community Code of Conduct
 
-All Ansible Meetups must comply with the [Ansible Community Code of Conduct](ttps://docs.ansible.com/ansible/devel/community/code_of_conduct.html).
+All Ansible Meetups must comply with the [Ansible Community Code of Conduct](https://docs.ansible.com/projects/ansible/latest/community/code_of_conduct.html).
 
 
