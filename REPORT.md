@@ -426,3 +426,239 @@ Ranked by expected operational value:
 3. Address MUP-02 and MUP-03: prevent stuck exports and standardize private output handling.
 4. Address REP-01 and the remaining reconciliation/validation gaps.
 5. Add the targeted failure-injection tests before changing the orchestration behavior.
+
+
+---
+
+# Migration adoption review — Meetup Pro to the new Forum
+
+**Review date:** 2026-12-06  
+**Scope:** Migration reporting, the HTML audit/report pipeline, evidence for adoption, and the ability to explain non-migration.  
+**Important evidence limitation:** The repository contains the report generator and migration documentation, but no generated `.html` report files were present in the repository tree at review time. The observations below about actual adoption use the figure supplied for this review (50 migrated from a stated population of 26,000); they are not independently verified against a report snapshot.
+
+## Executive assessment
+
+The reported result is **50 / 26,000 = 0.192% migrated** (approximately 1 in 520), leaving 25,950 people, or 99.808%, not yet accounted for as migrated if the numerator and denominator describe the same unique population and reporting period.
+
+That is a serious adoption warning, not proof that the new platform itself is failing. The current reporting model is much better at auditing successful invite redemptions and current Forum group membership than explaining why the rest of the Meetup Pro audience has not moved. It does not currently provide a complete, observable migration funnel from message delivery through to sustained participation.
+
+The most important conclusion is therefore:
+
+> **The available reporting can count some successful migration outcomes, but cannot reliably diagnose the causes of non-migration.** Do not interpret the 25,950-person gap as 25,950 people who saw the message and rejected the new platform. It may include people who were never contacted, whose message bounced, who did not see the message, who opened but abandoned the invite, who could not complete account activation, or whose successful migration is not represented by the chosen definition.
+
+## 1. What the repository's HTML reports actually measure
+
+### Report generation and location
+
+- `tools/reports/generate_all.py` generates the combined **Community Meetup audit** HTML report.
+- By default, it writes a timestamped report under `tools/output/` and also updates `tools/output/community-audit.html`.
+- `tools/common/reporting.py` writes these reports using the private-file writer: the output directory is created with restrictive permissions and the HTML file is written with mode `0600`.
+- The generated HTML is intentionally a local/private operational artefact; it is not checked into the repository. No generated HTML report was available to inspect during this review.
+- The report includes a **Migrated members** section, a progress overview, a daily migration redemption graph, **Meetup Pro source groups**, **Invite-link redemptions**, and **Attendee groups and badges**.
+
+The report contains usernames and membership/security information. Do not commit unredacted HTML reports, CSV exports, invite URLs/keys, or member-level data to a public repository. For an offline review, provide redacted copies or aggregate extracts through an appropriately private channel.
+
+### Existing data sources and meaning
+
+| Report data | Source in the codebase | What it can establish | What it cannot establish |
+|---|---|---|---|
+| Meetup Pro source-group counts | Local `tools/data/meetup-groups.json` snapshot | Reported source group sizes at the snapshot date | That the count is unique people across groups, active people, deliverable contacts, or people who received a migration message |
+| Current Forum attendee/migrated group membership | Data Explorer query 37 and the Forum group directory | Current membership in the configured destination groups | Whether the member came from Meetup Pro unless there is a separate matching signal |
+| Invite redemptions | Data Explorer query 34 plus current invite metadata from the Forum API | Successful redemption rows attributed to known invite links and their configured groups | Message delivery, link opens, signup attempts, abandonment, or the reason a person did not redeem |
+| Account creation at redemption | Query 34's `account_created_at` | Whether a matched redeemer's Forum account was created within 24 hours of redemption, earlier, or is unknown | Whether an existing account holder was already an active community participant, or why a new account was not completed |
+| Current migrated-member table | The `meetup-migrated-attendees` membership set, enriched with query 39 | Current members of the migration tracking group and selected account/badge information | A complete history of every migration attempt or a direct source-to-destination match for every Meetup Pro member |
+| Daily migration graph | Matched migration invite redemptions, deduplicated by invitee | The timing of first matched redemption, split by account-age classification | The number of messages delivered, people reached, click-through, conversion by message cohort, or long-term retention |
+
+### Important interpretation details
+
+1. **The source denominator needs validation.** The source snapshot is grouped by Meetup Pro group. If the 26,000 figure is a sum of group counts, a person in multiple Meetup Pro groups may be counted more than once. The report's source-group table is not, by itself, a deduplicated network-wide person count.
+2. **The source snapshot can be stale.** The report displays the snapshot timestamp and age. A stale snapshot makes the denominator less reliable, especially if the Meetup Pro population is changing.
+3. **A redemption is not the same as a completed migration.** The migration guide explicitly says that opening a link, starting signup, or sending an email is not completion. Completion requires a usable Forum account and the expected group memberships.
+4. **A migrated-group member is not necessarily proof of a successful campaign conversion.** The tracking group is current state; the report also needs redemption evidence and the correct destination group to attribute a campaign. Manual additions, earlier tests, or other routes need to be accounted for separately.
+5. **The daily chart's “new account” definition is narrow.** In `classify_account_date()`, a Forum account created within 24 hours of redemption is classified as new. Older accounts are existing; missing or implausibly future account dates are unknown. This is an account-age proxy, not a measure of whether someone is new to the community.
+6. **Redemptions with unavailable invite metadata are excluded from the timeline.** The code reports unmatched redemption rows separately and warns that they are excluded from graph/period counts. Expired, exhausted, deleted, or otherwise unavailable invite metadata can therefore make the timeline incomplete.
+7. **The report's “current members who redeemed city link” metric is an intersection.** It counts current members of a Forum city attendee group who also appear among redeemers of the relevant city invite. It is useful evidence, but it is not a complete cross-platform identity reconciliation.
+
+## 2. What the 50 / 26,000 result says — and does not say
+
+Assuming a comparable unique-person denominator:
+
+| Measure | Result |
+|---|---:|
+| Stated Meetup Pro population | 26,000 |
+| Reported migrated people | 50 |
+| Apparent migration rate | 0.192% |
+| Remaining gap | 25,950 |
+| Apparent not-yet-migrated share | 99.808% |
+
+This is a snapshot conversion ratio, not yet a defensible campaign conversion rate. Before using it as a performance KPI, confirm:
+
+- Is 26,000 a count of distinct people, or a sum of memberships across groups?
+- Does it include inactive, dormant, duplicate, bounced, suspended, or long-unreachable accounts?
+- Is 50 the current number of unique people in `meetup-migrated-attendees`, the number of unique invite redeemers, or the number independently verified as having a usable account and correct city group?
+- Are staff, organisers, test accounts, existing Forum users, and people who had already joined through another route included or excluded consistently?
+- Are both numbers measured at the same cut-off date, and does the Meetup Pro source snapshot have a known timestamp?
+- Have all cities/groups actually been sent a migration message, or is distribution only underway for a subset?
+
+Until these are answered, label the result **“50 reported migrated against a stated source population of 26,000; denominator and completion definition require validation.”**
+
+## 3. Why people may not be migrating: evidence versus hypotheses
+
+### What the current repository can support
+
+The migration guide at `docs/community-team/meetup-pro/member-migration.md` describes the intended communication: tell members that future event information and discussion will be on the Ansible Forum and event registration will use Pretix. It also documents a pilot in which both a new Forum account and an existing Forum account successfully redeemed the test invitations and received the expected groups.
+
+That pilot demonstrates that the two tested technical paths can work. It does **not** establish that the wider audience understands the change, wants to move, receives the message, or can complete the process at scale.
+
+The guide also explicitly notes that the current report has no invite-link click count. It can see successful redemptions, but cannot distinguish an unopened message from a link opened and abandoned. This is a material observability gap.
+
+### Plausible causes to investigate — not findings of fact
+
+| Hypothesis | Why it is plausible | Evidence needed to confirm or reject it |
+|---|---|---|
+| Members never received the message | A 26,000-person source list is not the same as a delivered campaign. Old or invalid email addresses and channel limitations can reduce reach. | Recipients attempted, delivered, bounced, suppressed, and excluded counts by group/city and campaign. |
+| Members did not notice or understand the change | A move to a different platform asks people to change a familiar habit. The value and urgency may not be obvious. | Message copy, subject/open metrics where available, a small sample of member feedback, and city-level conversion after each send. |
+| The call to action is weak or unclear | Members may not understand why they need another account or what they gain by joining the Forum. | Review the actual message and landing page; usability testing with existing Meetup Pro members. |
+| Invite/signup friction | A member may need to create an account, verify email, set a password, or resolve an existing-account/login issue. | Funnel events for invite page view, signup started, account created, email verified/activated, redemption, and group assignment; support requests and observed failure messages. |
+| Existing Forum users are confused | The guide has separate new-account and existing-account paths. An existing user may expect to sign in, may be using a different email, or may not understand that accepting an invite adds groups to an existing account. | Existing-account conversion rate and support feedback; test the flow with representative existing users. |
+| The destination proposition is not compelling | People may be satisfied with Meetup for event discovery and may not see a reason to join a separate discussion platform. | Short interviews/survey of non-migrants; compare conversion by engagement history and city. |
+| Message timing or frequency is poor | One announcement may be missed; repeated messages may be ignored or perceived as spam. | Campaign send dates, delivery and response curves, reminder cohorts, and unsubscribe/complaint rates. |
+| City-specific invite/configuration issues | The migration uses city-specific links and group membership. A broken, expired, exhausted, or confusing link could block one city while others work. | Per-link status, expiry, remaining uses, group/role checks, city-specific redemptions, and controlled end-to-end tests. |
+| Measurement is undercounting migration | A member may already have a Forum account, joined without the campaign link, or been manually added to the right group. | Reconcile source identities against destination users in a controlled private process and separately count organic/manual joins. |
+
+Do not select one of these explanations as “the reason” without the corresponding evidence. In particular, the low ratio alone does not distinguish lack of interest from lack of reach or signup friction.
+
+## 4. High-priority reporting gaps and findings
+
+### MIG-01 — [P1] The report cannot explain the dominant non-migration gap
+
+**Evidence:** The current migration instrumentation records successful invite redemption and current destination group membership. The migration guide says click counts are unavailable and instructs operators to track message recipients/delivery separately.
+
+**Impact:** With only 50 reported migrations against 26,000 stated people, the most important operational question is where the other 25,950 people are being lost. The existing report cannot locate that loss in the funnel. Operators could change the message, platform configuration, or signup process without knowing which intervention addresses the actual problem.
+
+**Recommendation:** Add a campaign-level funnel with at least: eligible unique source members, recipients attempted, delivered, bounced/suppressed, invite page opened, signup started, account created, account activated, invite redeemed, correct city group assigned, and subsequently active. If link-open tracking is introduced, use a privacy-conscious first-party redirect or campaign analytics mechanism and document its limitations. Do not infer opens from redemptions.
+
+**Suggested tests:** Reconcile every stage's distinct-person count; ensure later stages cannot exceed earlier stages without an explicitly documented alternate route; validate city/campaign attribution and repeat redemptions.
+
+**Confidence:** High.
+
+### MIG-02 — [P1] The 26,000 denominator is not demonstrated to be 26,000 unique reachable people
+
+**Evidence:** The report displays source Meetup Pro groups and their member counts from a local snapshot. It does not establish that summing those group counts produces a network-wide unique-person denominator or that each account is reachable.
+
+**Impact:** The apparent conversion percentage may be materially understated if the denominator includes cross-group duplicates, inactive accounts, or contacts that cannot receive the campaign. Conversely, stale or incomplete source snapshots may also distort the comparison in the other direction.
+
+**Recommendation:** Publish separate denominators: total group memberships; deduplicated source accounts; active/reachable eligible accounts; recipients attempted; and successfully delivered recipients. Record the source snapshot timestamp and deduplication method. Where possible, use stable source member IDs in a restricted matching process rather than names or email strings in shared reports.
+
+**Suggested tests:** Demonstrate deduplication across multiple city groups; quantify null/duplicate identifiers and excluded/inactive records; reconcile group totals to the unique network total.
+
+**Confidence:** High for the reporting gap; Medium for the impact on the stated 26,000 figure until the source export is inspected.
+
+### MIG-03 — [P1] There is no source-to-destination identity reconciliation for non-migrants
+
+**Evidence:** The current HTML report combines source group counts with destination group membership and invite-redemption attribution. The reviewed report pipeline does not build a per-person crosswalk between the Meetup Pro source roster and Forum accounts.
+
+**Impact:** It can show aggregate progress but cannot reliably answer which source members are missing, distinguish organic destination joins from campaign conversions, or calculate a source-member cohort's conversion rate without additional controlled data.
+
+**Recommendation:** Build a restricted reconciliation dataset using a stable source identifier and a carefully governed destination identity match. Keep raw email/name data out of the HTML report. Export only aggregate counts and, where operationally necessary, a tightly access-controlled exception list for follow-up. Record match confidence and ambiguous/unmatched cases rather than silently guessing.
+
+**Suggested tests:** One source account matching one destination account; duplicate email; changed email; multiple Meetup Pro group memberships; pre-existing Forum account; no match; manual group addition; and deleted/deactivated destination account.
+
+**Confidence:** High for the current code/report scope.
+
+### MIG-04 — [P2] Migration completion is not represented as a complete, auditable funnel
+
+**Evidence:** The migration guide defines completion as a usable Forum account plus expected group memberships. The current report separately shows redemptions and current membership, but has no message delivery, signup-start, verification, or abandonment events.
+
+**Impact:** The project cannot distinguish campaign reach, intent, technical conversion, and successful activation. A redeemed invite may not mean the member is fully activated; a person who joined another way may be missed by a redemption-only conversion measure.
+
+**Recommendation:** Agree one operational definition of “migrated” and implement funnel states. Suggested primary completion definition: unique eligible Meetup Pro member matched to a usable Forum account, with the expected city attendee group and migration tracking group, and no unintended organiser/staff grants. Track later engagement separately as retention/adoption rather than folding it into signup completion.
+
+**Confidence:** High.
+
+### MIG-05 — [P2] The existing account-age graph can be mistaken for a new-versus-existing member conversion analysis
+
+**Evidence:** The daily graph classifies a redeemer as “New account” when the Forum account creation time is within 24 hours of invite redemption; otherwise it is “Existing account” or “Account date unavailable”.
+
+**Impact:** It does not say whether the person was a long-time Meetup Pro member, whether they had already used the Forum, or whether the migration message converted them. It can be misread as a segmentation of source-community tenure or motivation.
+
+**Recommendation:** Label this explicitly as **Forum account age at invite redemption**. If source member tenure or prior engagement is available, report it as a separate, clearly defined cohort dimension.
+
+**Confidence:** High.
+
+### MIG-06 — [P2] The current report has insufficient campaign/cohort dimensions to compare what works
+
+**Evidence:** The report has invite descriptions, city/group attribution, redemption dates, and a daily graph. It does not join delivery campaign IDs, message variants, send cohorts, or reminder exposure to outcomes.
+
+**Impact:** Even after multiple waves, operators will struggle to tell whether a particular message, city, send time, or reminder improved conversion.
+
+**Recommendation:** Assign each migration communication a campaign/cohort identifier and retain send date, channel, city/source group, message version, and reminder number. Aggregate conversion by cohort and time since send. Keep invite keys and individual identities out of broadly shared reports.
+
+**Confidence:** High.
+
+## 5. Recommended investigation plan
+
+### First: validate the measurement (before changing the platform)
+
+1. Obtain the latest generated community audit HTML and its generation timestamp.
+2. Obtain the Meetup Pro source roster/snapshot used for the 26,000 figure, including its generation date and whether it is a count of memberships or distinct accounts.
+3. Confirm exactly what the 50 counts: current migration-group members, unique invite redeemers, or independently verified completed migrations.
+4. Recalculate unique eligible source people after deduplication across groups and exclusions for inactive/unreachable records.
+5. Reconcile the invite redemption count with the current `meetup-migrated-attendees` group and the city attendee groups. Separate pre-existing members, manual/organic joins, test accounts, and unmatched redemptions.
+
+### Second: locate the funnel drop-off
+
+For each city and campaign wave, assemble the following counts:
+
+| Funnel stage | Required measure |
+|---|---|
+| Eligible audience | Unique, deduplicated source members eligible for migration |
+| Message attempted | Unique recipients sent a message |
+| Delivered | Unique recipients successfully delivered |
+| Bounced / suppressed | Unique recipients not reached, with reason categories |
+| Invite opened | Unique people who opened the destination invite page, if measurable |
+| Signup started | Unique people who began account creation |
+| Account created | Unique new Forum accounts attributable to the campaign |
+| Account activated | Accounts able to sign in after required verification/approval |
+| Invite redeemed | Unique people who successfully redeemed the campaign invite |
+| Correct destination access | Unique people in the expected city attendee group and migration tracking group |
+| Retained / engaged | Migrated people who later sign in, RSVP, or participate, measured over a defined period |
+
+The biggest adjacent-stage percentage drop is the first place to investigate. Report both counts and rates, with clear cohort dates and denominator definitions.
+
+### Third: learn from non-migrants directly
+
+Once delivery and funnel data are available, contact a small, representative sample of non-migrants through an approved channel. Ask a neutral question about what prevented completion, with choices such as: did not see the message; not interested; unsure why a new account is needed; already has a Forum account; invite/signup problem; email verification problem; prefers Meetup; or other. Include a free-text option. Do not assume non-response means rejection.
+
+Also interview a small sample of successful migrants. Ask what motivated them, what was confusing, and what nearly stopped them. This helps distinguish product friction from communication and motivation problems.
+
+### Fourth: run a measurable improvement wave
+
+- Fix any broken/expired/incorrect city invite configuration before sending.
+- Make the message explicit about what changes, what stays the same, why the Forum is useful, and the exact steps for existing versus new Forum users.
+- Use one small city/cohort as a monitored test, then compare with a similar cohort or a later wave.
+- Measure delivery and stage conversion before and after any message or onboarding change.
+- Send a reminder only to eligible non-completers where the channel and privacy rules permit it.
+- Track support issues and pause a city wave if users encounter wrong-group, duplicate-account, activation, or access problems.
+
+## 6. HTML reports needed to complete the evidence review
+
+The repository did not contain generated HTML reports, so the actual tables, counts, invite statuses, city distribution, and trend lines could not be independently inspected. To complete the analysis, provide the latest:
+
+- `community-audit.html` (or the newest timestamped `community-audit-*.html`);
+- the relevant Meetup Pro source-group/member export or the aggregate source snapshot used to derive 26,000;
+- campaign delivery/bounce totals and the message copy used for each migration wave, if available.
+
+Because these reports can contain personal information, usernames, invite links, and security data, provide a redacted copy or an aggregate export through a private channel. Remove invite keys/URLs, email addresses, and unrelated organiser/security details. Preserve the report generation timestamp, city labels, group counts, redemption counts, and relevant aggregate columns so the migration analysis remains possible.
+
+## 7. Prioritised actions
+
+1. **P1 — Validate the 26,000 denominator and the definition of 50.** Do not publish a definitive conversion rate until both are unique-person, same-period, comparable counts.
+2. **P1 — Inspect the actual latest HTML report and source snapshot.** Confirm city-level progress, invite health, current migrated group membership, snapshot freshness, and whether the 50 are redeemers or verified completed migrations.
+3. **P1 — Add delivery and signup funnel instrumentation.** Without this, the main question (“why are people not migrating?”) is not answerable from current reports.
+4. **P1 — Create a privacy-safe source-to-destination reconciliation.** This enables a reliable eligible cohort and identification of non-migrants without exposing member data in the report.
+5. **P2 — Interview a sample of non-migrants and successful migrants.** Validate motivation and friction hypotheses rather than guessing.
+6. **P2 — Run a monitored, measurable campaign experiment.** Change one major variable at a time and compare conversion by city/cohort.
+7. **P2 — Add retention measures.** Separate “joined successfully” from “continues to use the new platform”.
+
+**Overall conclusion:** On the supplied numbers, adoption is extremely low. The repository's current HTML report is a useful operational audit of destination membership and invite redemption, but it is not yet a migration analytics system capable of explaining the non-migration gap. The next step is not to assume the new platform is the reason people are not moving; it is to establish a trustworthy denominator, inspect the actual HTML snapshots, and instrument the missing stages so the cause can be evidenced.
